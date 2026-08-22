@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No Wrong Door | Resident Services</title>
+  <style>
+    :root {
+      --navy: #102447;
+      --blue: #2763e6;
+      --pale-blue: #edf3ff;
+      --ink: #172033;
+      --muted: #66758d;
+      --border: #dfe7f3;
+      --canvas: #f5f7fb;
+      --white: #ffffff;
+      --green: #087a5b;
+      --red: #bd2b20;
+      --amber: #875300;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .header { background: linear-gradient(120deg, #0b1c39, #173e78); color: var(--white); }
+    .navigation, .hero, main { max-width: 1240px; margin: auto; }
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 17px 28px;
+    }
+
+    .brand { font-weight: 850; letter-spacing: .05em; }
+    .brand span { color: #a9c8ff; }
+    .links { display: flex; gap: 19px; }
+    .links a { color: #dce8fc; font-size: 13px; text-decoration: none; }
+    .links a:hover { color: var(--white); }
+
+    .hero { padding: 42px 28px 47px; }
+    .eyebrow { color: #a9c8ff; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    h1 { margin: 12px 0; font-size: clamp(32px, 5vw, 52px); letter-spacing: -.05em; line-height: 1.03; }
+    .hero p { max-width: 620px; margin: 0; color: #d5e3fb; font-size: 17px; }
+    .actions { display: flex; gap: 10px; margin-top: 23px; }
+
+    .button {
+      display: inline-block;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font: inherit;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button.light { background: var(--white); color: #173a71; }
+    .button.outline { background: transparent; border: 1px solid #6d91c6; color: var(--white); }
+    .button.blue { background: var(--blue); color: var(--white); }
+
+    main { padding: 29px 28px 64px; }
+    section { margin-top: 28px; scroll-margin-top: 12px; }
+    h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+    h3 { margin: 0 0 7px; font-size: 16px; }
+    p { margin: 3px 0 0; color: var(--muted); }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 15px; margin-bottom: 13px; }
+    .updated { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .notice { display: none; margin-bottom: 20px; padding: 14px 16px; border: 1px solid #f2cb7d; border-radius: 10px; background: #fff6dd; color: var(--amber); }
+
+    .grid { display: grid; gap: 15px; }
+    .metrics { grid-template-columns: repeat(3, 1fr); }
+    .sources, .about { grid-template-columns: repeat(2, 1fr); }
+    .card { border: 1px solid var(--border); border-radius: 13px; background: var(--white); box-shadow: 0 3px 12px rgba(20, 45, 83, .04); }
+    .metric, .source, .about .card { padding: 19px; }
+    .metric-label, .source-detail, small { color: var(--muted); font-size: 13px; }
+    .metric-label { font-weight: 700; }
+    .metric-value { margin: 7px 0 5px; font-size: 35px; font-weight: 850; letter-spacing: -.055em; line-height: 1.1; }
+    .ready { color: var(--green); }
+    .source-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .source-name { font-weight: 800; }
+    .source-detail { margin-top: 7px; }
+    .badge { padding: 4px 9px; border-radius: 100px; font-size: 12px; font-weight: 800; }
+    .available { background: #e6f7ef; color: var(--green); }
+    .unavailable { background: #fff0ee; color: var(--red); }
+
+    .lookup { padding: 22px; }
+    .lookup-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 16px; }
+    .input { width: 100%; padding: 11px 12px; border: 1px solid #cbd7e8; border-radius: 8px; color: var(--ink); font: inherit; }
+    .lookup-result { display: none; margin-top: 15px; padding: 15px; border-radius: 9px; background: var(--pale-blue); color: #224573; }
+    .lookup-result.error { background: #fff0ee; color: var(--red); }
+
+    .records, .api { overflow: hidden; }
+    .records-header, .api-header { padding: 20px; border-bottom: 1px solid var(--border); }
+    .tabs { display: flex; gap: 18px; margin-top: 16px; }
+    .tab { padding: 8px 0; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font: inherit; font-weight: 750; cursor: pointer; }
+    .tab.active { border-bottom-color: var(--blue); color: var(--blue); }
+    .tools { padding: 15px 20px; }
+    .table-wrap { max-height: 570px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { position: sticky; top: 0; background: #fafcff; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+    th, td { padding: 13px 20px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody tr:hover { background: #f5f8ff; }
+    .empty { padding: 46px 20px; color: var(--muted); text-align: center; }
+
+    .api-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+    .api-header a { color: var(--blue); font-weight: 750; text-decoration: none; }
+    pre { max-height: 400px; margin: 0; overflow: auto; padding: 20px; background: #101b30; color: #d8e8ff; font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .about ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); }
+    .about li { margin: 5px 0; }
+    footer { margin-top: 38px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (max-width: 700px) {
+      .navigation { padding: 14px 19px; }
+      .links { display: none; }
+      .hero { padding: 35px 19px; }
+      main { padding: 22px 19px 50px; }
+      .metrics, .sources, .about, .lookup-form { grid-template-columns: 1fr; }
+      .section-heading { align-items: start; flex-direction: column; }
+      th, td { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <nav class="navigation">
+      <div class="brand">NO <span>WRONG</span> DOOR</div>
+      <div class="links">
+        <a href="#overview">Overview</a>
+        <a href="#lookup">Resident lookup</a>
+        <a href="#records">Records</a>
+        <a href="#api-output">API output</a>
+        <a href="#about">About</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <div class="eyebrow">Calder County · Resident Services</div>
+      <h1>One clear view.<br>Every resident matters.</h1>
+      <p>Access resident and benefits information from one safe, transparent dashboard.</p>
+      <div class="actions">
+        <a class="button light" href="#lookup">Find a resident</a>
+        <button class="button outline" id="refresh">Refresh data</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice" id="notice"></div>
+
+    <section id="overview">
+      <div class="section-heading">
+        <div><h2>System overview</h2><p>Live information from the connected services.</p></div>
+        <span class="updated" id="updated">Loading data…</span>
+      </div>
+      <div class="grid metrics">
+        <article class="card metric"><div class="metric-label">Residents</div><div class="metric-value" id="resident-count">—</div><small>Unique Resident Index records</small></article>
+        <article class="card metric"><div class="metric-label">Benefits</div><div class="metric-value" id="benefits-count">—</div><small>Benefits Register records</small></article>
+        <article class="card metric"><div class="metric-label">System status</div><div class="metric-value ready" id="system-status">—</div><small id="system-status-detail">Checking services</small></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading"><div><h2>Connected services</h2><p>Every source reports its own availability.</p></div></div>
+      <div class="grid sources" id="source-status"></div>
+    </section>
+
+    <section id="lookup">
+      <div class="card lookup">
+        <h2>Find a resident</h2>
+        <p>Use a Resident Index ID, for example <strong>R-10318</strong>. Benefits are shown only when an exact match is confirmed.</p>
+        <div class="lookup-form"><input id="resident-id" class="input" placeholder="Enter resident ID" aria-label="Resident ID"><button class="button blue" id="lookup-button">Search resident</button></div>
+        <div class="lookup-result" id="lookup-result"></div>
+      </div>
+    </section>
+
+    <section id="records">
+      <div class="card records">
+        <div class="records-header"><h2>Browse records</h2><p>Search data supplied by either source.</p><div class="tabs"><button class="tab active" data-source="resident_index">Residents</button><button class="tab" data-source="benefits_register">Benefits</button></div></div>
+        <div class="tools"><input class="input" id="search" placeholder="Search name, address, identifier or town" aria-label="Search records"></div>
+        <div class="table-wrap"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table><div class="empty" id="empty">Loading records…</div></div>
+      </div>
+    </section>
+
+    <section id="api-output">
+      <div class="card api">
+        <div class="api-header"><div><h2>Live API output</h2><p>Raw response from <code>/residents</code>.</p></div><a href="/residents" target="_blank">Open JSON ↗</a></div>
+        <pre id="json-output">Loading…</pre>
+      </div>
+    </section>
+
+    <section id="about" class="grid about">
+      <article class="card"><h3>About this website</h3><p>This dashboard brings two separate legacy systems into one interface. It remains useful even when one system is slow or unavailable.</p></article>
+      <article class="card"><h3>How your data stays honest</h3><ul><li>Duplicate resident records across pages are removed.</li><li>Failed sources are clearly marked, not hidden.</li><li>Benefits are never joined unless the identity match is exact and unique.</li></ul></article>
+    </section>
+    <footer>No Wrong Door · Unified Resident Services</footer>
+  </main>
+
+  <script>
+    const sourceLabels = { resident_index: "Resident Index", benefits_register: "Benefits Register" };
+    let responseData = null;
+    let activeSource = "resident_index";
+
+    const element = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value ?? "—").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    const sourceColumns = (source) => source === "resident_index"
+      ? [["id", "Resident ID"], ["first_name", "First name"], ["last_name", "Last name"], ["date_of_birth", "Date of birth"], ["city", "City"], ["program_status", "Status"], ["last_contact", "Last contact"]]
+      : [["ref", "Reference"], ["name", "Name"], ["born", "Date of birth"], ["town", "Town"], ["benefit_code", "Benefit"], ["review_due", "Review due"]];
+
+    function renderSources() {
+      element("source-status").innerHTML = Object.entries(responseData.sources).map(([name, source]) => {
+        const isAvailable = source.status === "ok";
+        const details = isAvailable ? `${source.attempts} request${source.attempts === 1 ? "" : "s"} completed` : escapeHtml(source.error || "Unable to load source");
+        return `<article class="card source"><div class="source-top"><span class="source-name">${sourceLabels[name]}</span><span class="badge ${isAvailable ? "available" : "unavailable"}">${isAvailable ? "Available" : "Unavailable"}</span></div><div class="source-detail">${details}</div></article>`;
+      }).join("");
+    }
+
+    function renderTable() {
+      const records = responseData.data[activeSource] || [];
+      const query = element("search").value.trim().toLowerCase();
+      const columns = sourceColumns(activeSource);
+      const visibleRecords = records.filter((record) => Object.values(record).join(" ").toLowerCase().includes(query)).slice(0, 100);
+      element("table-head").innerHTML = `<tr>${columns.map(([, label]) => `<th>${label}</th>`).join("")}</tr>`;
+      element("table-body").innerHTML = visibleRecords.map((record) => `<tr>${columns.map(([key]) => `<td>${escapeHtml(record[key])}</td>`).join("")}</tr>`).join("");
+      element("empty").style.display = visibleRecords.length ? "none" : "block";
+      element("empty").textContent = query ? "No matching records found." : "No records are available from this source.";
+    }
+
+    function renderDashboard() {
+      const residents = responseData.data.resident_index || [];
+      const benefits = responseData.data.benefits_register || [];
+      const isComplete = !responseData.partial;
+      element("resident-count").textContent = residents.length.toLocaleString();
+      element("benefits-count").textContent = benefits.length.toLocaleString();
+      element("system-status").textContent = isComplete ? "Ready" : "Partial";
+      element("system-status").className = `metric-value ${isComplete ? "ready" : ""}`;
+      element("system-status-detail").textContent = isComplete ? "Both services are available" : "Some information is unavailable";
+      element("updated").textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      const notice = element("notice");
+      notice.style.display = responseData.partial ? "block" : "none";
+      notice.textContent = responseData.partial ? `Partial data: ${responseData.missing_sources.map((name) => sourceLabels[name]).join(", ")} is unavailable. Available information is still shown.` : "";
+      renderSources();
+      renderTable();
+      element("json-output").textContent = JSON.stringify(responseData, null, 2);
+    }
+
+    async function loadDashboard() {
+      const button = element("refresh");
+      button.disabled = true;
+      button.textContent = "Refreshing…";
+      try {
+        const response = await fetch("/residents");
+        if (!response.ok) throw new Error("The API did not respond");
+        responseData = await response.json();
+        renderDashboard();
+      } catch (error) {
+        const notice = element("notice");
+        notice.style.display = "block";
+        notice.textContent = "Unable to reach the unified API. Please refresh and try again.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Refresh data";
+      }
+    }
+
+    async function lookupResident() {
+      const residentId = element("resident-id").value.trim();
+      const result = element("lookup-result");
+      if (!residentId) return;
+      const button = element("lookup-button");
+      button.disabled = true;
+      result.style.display = "block";
+      result.className = "lookup-result";
+      result.textContent = "Checking resident information…";
+      try {
+        const response = await fetch(`/resident/${encodeURIComponent(residentId)}`);
+        const resultData = await response.json();
+        if (!response.ok) throw new Error(resultData.error === "resident_not_found" ? "Resident ID was not found." : "Lookup failed.");
+        if (!resultData.resident) throw new Error("Resident Index is currently unavailable.");
+        const resident = resultData.resident;
+        const benefit = resultData.benefit;
+        const benefitText = benefit ? `<strong>Confirmed benefit:</strong> ${escapeHtml(benefit.benefit_code)} · review due ${escapeHtml(benefit.review_due)}.` : `<strong>No benefit record joined.</strong> ${escapeHtml(resultData.match.reason || "No exact match was confirmed.")}`;
+        const partialText = resultData.partial ? "<br><br>Benefits data is currently unavailable; this is a partial result." : "";
+        result.innerHTML = `<strong>${escapeHtml(resident.first_name)} ${escapeHtml(resident.last_name)}</strong> · ${escapeHtml(resident.id)}<br>${escapeHtml(resident.address_line)}, ${escapeHtml(resident.city)}<br><br>${benefitText}${partialText}`;
+      } catch (error) {
+        result.className = "lookup-result error";
+        result.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
+      activeSource = tab.dataset.source;
+      document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("active", item === tab));
+      element("search").value = "";
+      renderTable();
+    }));
+    element("search").addEventListener("input", renderTable);
+    element("refresh").addEventListener("click", loadDashboard);
+    element("lookup-button").addEventListener("click", lookupResident);
+    element("resident-id").addEventListener("keydown", (event) => { if (event.key === "Enter") lookupResident(); });
+    loadDashboard();
+  </script>
+</body>
+</html>

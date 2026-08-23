@@ -1,4 +1,3 @@
-"""No Wrong Door unified-read API.  Python standard library only."""
 from __future__ import annotations
 
 import argparse
@@ -33,7 +32,6 @@ class SourceResult:
 
 
 class SourceAdapter:
-    """Base class keeps source-specific protocol code out of API assembly."""
     name: str
 
     def fetch_all(self) -> SourceResult:
@@ -75,7 +73,6 @@ class HttpAdapter(SourceAdapter):
 
 
 class ResidentIndexAdapter(HttpAdapter):
-    """Fetch every unstable page and de-duplicate by the authoritative ID."""
     def __init__(self, base_url: str, **kwargs: Any):
         super().__init__("resident_index", base_url, **kwargs)
 
@@ -94,8 +91,12 @@ class ResidentIndexAdapter(HttpAdapter):
             return SourceResult(self.name, list(unique.values()), "ok", attempts=attempts)
         except SourceRequestError as exc:
             return SourceResult(self.name, [], "unavailable", str(exc), attempts=exc.attempts)
+        except urllib.error.HTTPError as exc:
+            return SourceResult(self.name, [], "unavailable", f"{type(exc).__name__}: {exc}", attempts=1)
         except (KeyError, ValueError, json.JSONDecodeError) as exc:
             return SourceResult(self.name, [], "unavailable", str(exc), attempts=0)
+        except Exception as exc:
+            return SourceResult(self.name, [], "unavailable", f"unexpected error: {exc}", attempts=0)
 
     def fetch_one(self, resident_id: str) -> SourceResult:
         try:
@@ -130,8 +131,12 @@ class BenefitsRegisterAdapter(HttpAdapter):
             return SourceResult(self.name, records, "ok", attempts=attempts)
         except SourceRequestError as exc:
             return SourceResult(self.name, [], "unavailable", str(exc), attempts=exc.attempts)
+        except urllib.error.HTTPError as exc:
+            return SourceResult(self.name, [], "unavailable", f"{type(exc).__name__}: {exc}", attempts=1)
         except ET.ParseError as exc:
             return SourceResult(self.name, [], "unavailable", str(exc), attempts=0)
+        except Exception as exc:  # noqa: BLE001 - last line of defence, see DECISIONS.md
+            return SourceResult(self.name, [], "unavailable", f"unexpected error: {exc}", attempts=0)
 
 
 class UnifiedService:
@@ -159,7 +164,6 @@ class UnifiedService:
         return " ".join(replacements.get(word, word) for word in words)
 
     def _match_benefit(self, resident: dict[str, Any], benefits: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
-        """Return only an exact, explainable match; expose near matches separately."""
         resident_name = " ".join(sorted(self._normalise(
             f"{resident.get('first_name', '')} {resident.get('last_name', '')}").split()))
         candidates = []
@@ -219,22 +223,29 @@ def make_handler(service: UnifiedService):
             self.wfile.write(encoded)
 
         def do_GET(self) -> None:
-            path = urllib.parse.urlparse(self.path).path
-            if path == "/":
-                self.send_html()
-            elif path == "/health":
-                self.send_json(200, {"status": "ok"})
-            elif path == "/residents":
-                self.send_json(200, service.read_all())
-            elif path.startswith("/resident/"):
-                resident_id = urllib.parse.unquote(path.rsplit("/", 1)[-1])
-                if not resident_id:
-                    self.send_json(400, {"error": "resident_id_required"})
+            try:
+                path = urllib.parse.urlparse(self.path).path
+                if path == "/":
+                    self.send_html()
+                elif path == "/health":
+                    self.send_json(200, {"status": "ok"})
+                elif path == "/residents":
+                    self.send_json(200, service.read_all())
+                elif path.startswith("/resident/"):
+                    resident_id = urllib.parse.unquote(path.rsplit("/", 1)[-1])
+                    if not resident_id:
+                        self.send_json(400, {"error": "resident_id_required"})
+                    else:
+                        code, body = service.read_one(resident_id)
+                        self.send_json(code, body)
                 else:
-                    code, body = service.read_one(resident_id)
-                    self.send_json(code, body)
-            else:
-                self.send_json(404, {"error": "not_found", "endpoints": ["/", "/health", "/residents", "/resident/<id>"]})
+                    self.send_json(404, {"error": "not_found", "endpoints": ["/", "/health", "/residents", "/resident/<id>"]})
+            except Exception as exc:  
+                print(f"[api] unhandled error serving {self.path}: {type(exc).__name__}: {exc}")
+                try:
+                    self.send_json(500, {"error": "internal_error", "detail": "The API hit an unexpected problem handling this request."})
+                except Exception:
+                    pass
 
         def log_message(self, fmt: str, *args: Any) -> None:
             print("[api] " + fmt % args)

@@ -1,4 +1,3 @@
-"""Start the two supplied mock systems and the unified API together."""
 import sys
 import socket
 import subprocess
@@ -6,9 +5,12 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).parent
+
+BENEFITS_FAILURE_RATE = "0.40"
+
 COMMANDS = [
     [sys.executable, "services/rest_service.py", "--port", "8081"],
-    [sys.executable, "services/xml_service.py", "--port", "8082"],
+    [sys.executable, "services/xml_service.py", "--port", "8082", "--failure-rate", BENEFITS_FAILURE_RATE],
     [sys.executable, "app.py", "--port", "8090"],
 ]
 PORTS = (8081, 8082, 8090)
@@ -39,7 +41,7 @@ def main() -> None:
     creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
     processes = [subprocess.Popen(command, cwd=ROOT, creationflags=creationflags)
                  for command in COMMANDS]
-    print("Demo running. Open http://127.0.0.1:8090/ (Ctrl+C to stop).")
+    print("Demo running. Open http://127.0.0.1:8090/ ")
     try:
         for process in processes:
             process.wait()
